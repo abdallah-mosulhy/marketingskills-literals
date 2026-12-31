@@ -67,6 +67,112 @@ def replace_description(data, description):
     return head + data[boundary:]
 
 
+# Independent fork addition by Abdallah Mosulhy. The source, claude-web and
+# perplexity targets remain unchanged. Numeric substitution is target-specific.
+LITERAL_MAP = "scripts/claude-code-literals.json"
+SHORT_INDEX = re.compile(r"\$(?P<index>[0-9]+)")
+
+
+def literal_report(data, arity=1):
+    """Return a source-bound review draft. Do not expand or execute skill text."""
+    if type(arity) is not int or not 0 <= arity <= 1_000_000:
+        raise ValueError("Arity must be an integer from 0 to 1000000")
+    if len(data) > 4_000_000:
+        raise ValueError("SKILL.md exceeds the 4 MB inspection limit")
+    text = data.decode("utf-8").replace("\r\n", "\n")
+    if "\r" in text:
+        raise ValueError("Use LF or CRLF line endings")
+    skill = metadata(data)["name"]
+    if not SKILL_NAME.fullmatch(skill) or len(skill) > 64:
+        raise ValueError("Invalid skill name")
+    front = re.match(r"\A---\n.*?\n---(?:\n|$)", text, re.S)
+    matches = []
+    decisions = {}
+    first_body_line = text.count("\n", 0, front.end()) + 1
+    for line_no, line in enumerate(text[front.end():].split("\n"), first_body_line):
+        for hit in SHORT_INDEX.finditer(line):
+            if len(matches) >= 10000:
+                raise ValueError("More than 10000 numeric tokens in one skill")
+            digits = hit["index"]
+            if len(digits) > 32:
+                raise ValueError(f"Unusually long numeric token at line {line_no}")
+            col = hit.start("index")  # the preceding dollar sign, 1-based
+            location = f"{line_no}:{col}"
+            slashes = 0
+            while hit.start() > slashes and line[hit.start() - 1 - slashes] == "\\":
+                slashes += 1
+            escaped = slashes == 1
+            index = int(digits)
+            if not escaped:
+                decisions[location] = "review"
+            matches.append({
+                "position": location, "token": "$" + digits,
+                "preceding_backslashes": slashes,
+                "interpretation": "escaped" if escaped else "positional",
+                "with_supplied_arity": "literal" if escaped else (
+                    "argument-" + str(index) if index < arity else "out-of-range"
+                ),
+            })
+    return {"skill": skill, "arity": arity, "occurrences": matches,
+            "draft": {skill: {"source_lf_sha256": sha256(text.encode()), "decisions": decisions}}}
+
+
+def load_literal_map(data):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"Duplicate literal policy key: {key}")
+            result[key] = value
+        return result
+
+    policy = json.loads(data, object_pairs_hook=unique)
+    if not isinstance(policy, dict) or not all(SKILL_NAME.fullmatch(k) for k in policy):
+        raise ValueError("Expected a skill-keyed literal policy")
+    return policy
+
+
+def protect_literals(original, policy):
+    """Apply only individually reviewed dollar signs to a packaged copy."""
+    report = literal_report(original)
+    name = report["skill"]
+    expected = report["draft"][name]
+    if name not in policy and not expected["decisions"]:
+        return original, []
+    reviewed = policy.get(name)
+    if not isinstance(reviewed, dict) or reviewed.get("source_lf_sha256") != expected["source_lf_sha256"]:
+        raise ValueError(f"Missing or stale review for {name}. Inspect the current SKILL.md.")
+    choices = reviewed.get("decisions")
+    if not isinstance(choices, dict) or choices.keys() != expected["decisions"].keys():
+        raise ValueError(f"Review every active numeric token exactly once: {name}")
+
+    edits = []
+    audit = []
+    for item in report["occurrences"]:
+        position = item["position"]
+        if position not in choices:
+            continue  # single escape already present
+        choice = choices[position]
+        if choice not in ("argument", "literal"):
+            raise ValueError(f"Explicit literal or argument decision needed at {name} {position}")
+        if choice == "literal":
+            if item["preceding_backslashes"]:
+                raise ValueError(f"Resolve consecutive backslashes manually at {name} {position}")
+            line, column = map(int, position.split(":"))
+            edits.append((line - 1, column - 1))
+        audit.append({"position": position, "token": item["token"], "action": choice})
+
+    # Positions were computed in Unicode code points. Splitting only on LF
+    # preserves any CR in the original and other Unicode line separators.
+    lines = original.decode("utf-8").split("\n")
+    for line, column in reversed(edits):
+        value = lines[line]
+        if value[column] != "$":
+            raise ValueError(f"Source position mismatch in {name}")
+        lines[line] = value[:column] + "\\" + value[column:]
+    return "\n".join(lines).encode("utf-8"), audit
+
+
 def tree_files(repo, revision):
     files = {}
     for record in git(repo, "ls-tree", "-r", "-z", revision, "--", "skills", "LICENSE").split(b"\0"):
@@ -79,7 +185,7 @@ def tree_files(repo, revision):
     return files
 
 
-def build(repo, output, target="source", skills=None, revision="HEAD", descriptions=None, max_bytes=30_000_000, mapped_only=False):
+def build(repo, output, target="source", skills=None, revision="HEAD", descriptions=None, max_bytes=30_000_000, mapped_only=False, literal_map=None):
     if max_bytes <= 0:
         raise ValueError("The per-bundle size bound must be positive")
     if mapped_only and target != "claude-web":
@@ -101,6 +207,10 @@ def build(repo, output, target="source", skills=None, revision="HEAD", descripti
         raise ValueError("Bundle exceeds the configured uncompressed size bound: LICENSE")
     license_data = git(repo, "cat-file", "blob", license_entry[2])
 
+    if literal_map is not None and target != "claude-code":
+        raise ValueError("A literal map requires --target claude-code")
+    literal_policy = {}
+    literal_hash = None
     overrides = {}
     map_hash = None
     if target == "claude-web":
@@ -111,6 +221,10 @@ def build(repo, output, target="source", skills=None, revision="HEAD", descripti
             raise ValueError("Web descriptions must be a skill-keyed object")
     elif target == "perplexity":
         max_bytes = min(max_bytes, PERPLEXITY_MAX_BYTES)
+    elif target == "claude-code":
+        raw = Path(literal_map).read_bytes() if literal_map else git(repo, "show", f"{commit}:{LITERAL_MAP}")
+        literal_policy = load_literal_map(raw)
+        literal_hash = sha256(raw)
     elif target != "source":
         raise ValueError(f"Unknown target: {target}")
 
@@ -148,6 +262,9 @@ def build(repo, output, target="source", skills=None, revision="HEAD", descripti
         if fields["name"] != name:
             raise ValueError(f"Skill name does not match folder: {name}")
         override = None
+        if target == "claude-code":
+            packaged, decisions = protect_literals(original, literal_policy)
+            resources["SKILL.md"] = (packaged, resources["SKILL.md"][1], prefix + "SKILL.md")
         if target == "claude-web":
             override = overrides.get(name)
             if not isinstance(override, dict):
@@ -189,7 +306,13 @@ def build(repo, output, target="source", skills=None, revision="HEAD", descripti
         artifacts[filename] = stream.getvalue()
         bundles.append({"skill": name, "archive": filename, "sha256": sha256(artifacts[filename]), "uncompressed_bytes": uncompressed_bytes, "description_override": {"original": fields["description"], "packaged": override["description"]} if override else None, "files": inventory})
 
+        if target == "claude-code":
+            bundles[-1]["numeric_placeholders"] = decisions
+
     manifest = {"format_version": 1, "source_commit": commit, "target": target, "web_description_map_sha256": map_hash, "mapped_only": mapped_only, "omitted": omitted, "bundles": bundles}
+    if target == "claude-code":
+        manifest["literal_map_sha256"] = literal_hash
+        manifest["escaped_count"] = sum(item["action"] == "literal" for b in bundles for item in b["numeric_placeholders"])
     # Validate every selection before writing any artifact; incomplete web maps
     # must not leave a plausible but partial release on disk.
     output = Path(output)
@@ -203,8 +326,12 @@ def build(repo, output, target="source", skills=None, revision="HEAD", descripti
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--repo", type=Path, default=Path(__file__).resolve().parent.parent)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--target", choices=("source", "claude-web", "perplexity"), default="source")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--output", type=Path)
+    action.add_argument("--inspect-literals", type=Path, metavar="SKILL.md", help="Inspect numeric dollar tokens locally and print a JSON review draft.")
+    parser.add_argument("--arity", type=int, help="Illustrate a call with this many arguments, without entering any values.")
+    parser.add_argument("--literal-map", type=Path, help="Explicit reviewed decisions for the claude-code packaging target.")
+    parser.add_argument("--target", choices=("source", "claude-web", "perplexity", "claude-code"), default="source")
     parser.add_argument("--skill", action="append", help="Select one skill; repeat for several. Default: all.")
     parser.add_argument("--ref", default="HEAD", help="Frozen Git revision to package; default HEAD.")
     parser.add_argument("--web-descriptions", type=Path, help="Explicit local override map instead of the selected revision's map.")
@@ -212,7 +339,14 @@ def main():
     parser.add_argument("--max-uncompressed-bytes", type=int, default=30_000_000, help="Local per-bundle size bound, including LICENSE; not a verified web upload limit.")
     args = parser.parse_args()
     try:
-        manifest = build(args.repo, args.output, args.target, args.skill, args.ref, args.web_descriptions, args.max_uncompressed_bytes, args.mapped_only)
+        if args.inspect_literals is not None:
+            if args.literal_map or args.skill or args.mapped_only or args.web_descriptions or args.target != "source":
+                parser.error("Use --inspect-literals with --arity only.")
+            print(json.dumps(literal_report(args.inspect_literals.read_bytes(), 1 if args.arity is None else args.arity), indent=2))
+            return
+        if args.arity is not None:
+            parser.error("--arity requires --inspect-literals")
+        manifest = build(args.repo, args.output, args.target, args.skill, args.ref, args.web_descriptions, args.max_uncompressed_bytes, args.mapped_only, args.literal_map)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         parser.exit(1, f"Packaging failed: {error}\n")
     print(f"Built {len(manifest['bundles'])} {args.target} ZIPs from {manifest['source_commit']}")

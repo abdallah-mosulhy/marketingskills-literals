@@ -1,0 +1,235 @@
+{
+  "ad-creative": {
+    "source_lf_sha256": "2225a25c17ed564b1563e22f491d90e6d211e2bca7699bfb710918e3dbf48d14",
+    "decisions": {
+      "168:193": "literal"
+    }
+  },
+  "ads": {
+    "source_lf_sha256": "508776db317fa6f79ddb4aff5d877bd5768afe1d6ea9a7d5f410b89f15ab5056",
+    "decisions": {
+      "50:243": "literal",
+      "50:249": "literal",
+      "361:67": "literal",
+      "365:26": "literal",
+      "365:33": "literal",
+      "480:211": "literal",
+      "480:217": "literal"
+    }
+  },
+  "ai-seo": {
+    "source_lf_sha256": "d17536c27724cfbd3c945c0e133bd5cbe6f1740f998dcaac5c66db55a4ea1862",
+    "decisions": {
+      "257:10": "literal",
+      "262:10": "literal",
+      "262:40": "literal"
+    }
+  },
+  "analytics": {
+    "source_lf_sha256": "dc6dd07a1499ea823a6a2f8c1c3bfd8a03429b7972063958c21c670230c6c0aa",
+    "decisions": {
+      "286:25": "literal",
+      "286:34": "literal",
+      "287:25": "literal",
+      "287:34": "literal"
+    }
+  },
+  "attribution": {
+    "source_lf_sha256": "7c0107d32509a9c6a05bd22504eb8906d75fbbce2088e3a6318eeaec5991e4ee",
+    "decisions": {
+      "200:51": "literal",
+      "200:85": "literal"
+    }
+  },
+  "co-marketing": {
+    "source_lf_sha256": "906c48e61f49c7c94e4e0c3bfdad9556c31b8c9312b55bb762df393dfa205adc",
+    "decisions": {
+      "94:51": "literal"
+    }
+  },
+  "content-strategy": {
+    "source_lf_sha256": "475d3c462eaa7475cba34da991f0ecd4596abb2502309c385cd5fd5deb3ba0c9",
+    "decisions": {
+      "127:55": "literal"
+    }
+  },
+  "customer-research": {
+    "source_lf_sha256": "b9f9c4bd9fe43e500258be5fac79e3b35a242914526e24dec812042267e40a06",
+    "decisions": {
+      "186:52": "literal",
+      "186:62": "literal"
+    }
+  },
+  "directory-submissions": {
+    "source_lf_sha256": "a2da66c7c686f85499250476424286cc6c2c4b6c849683feb463181f97825ba8",
+    "decisions": {
+      "49:140": "literal",
+      "228:94": "literal",
+      "276:80": "literal",
+      "381:53": "literal",
+      "381:57": "literal"
+    }
+  },
+  "image": {
+    "source_lf_sha256": "78543fcccc274acb5046e78808895c7caf9e20a23b2ad93e9c74e2af6f558a74",
+    "decisions": {
+      "70:144": "literal"
+    }
+  },
+  "influencer-marketing": {
+    "source_lf_sha256": "367e9ee7a88ca9280206858e76d795dc89eaea2a2ddaa6786ece8a089c11e4e5",
+    "decisions": {
+      "86:38": "literal",
+      "87:25": "literal",
+      "87:32": "literal",
+      "88:24": "literal",
+      "88:33": "literal",
+      "89:35": "literal",
+      "89:45": "literal"
+    }
+  },
+  "launch": {
+    "source_lf_sha256": "217d9920634cefd4c1bcec9a39ad3bf9a3940563215fed714c21a67d69f312d3",
+    "decisions": {
+      "99:168": "literal"
+    }
+  },
+  "marketing-plan": {
+    "source_lf_sha256": "36a9ecf77c664c3bcf55be48c83d453c69a99478b1c55925418606ded71cec7a",
+    "decisions": {
+      "107:17": "literal",
+      "107:29": "literal",
+      "170:251": "literal",
+      "173:33": "literal",
+      "173:36": "literal",
+      "174:20": "literal",
+      "174:23": "literal",
+      "175:25": "literal",
+      "175:29": "literal",
+      "176:18": "literal",
+      "176:22": "literal",
+      "177:19": "literal",
+      "190:132": "literal",
+      "196:30": "literal",
+      "196:53": "literal",
+      "196:85": "literal",
+      "219:31": "literal",
+      "219:44": "literal",
+      "219:56": "literal",
+      "219:67": "literal"
+    }
+  },
+  "marketing-psychology": {
+    "source_lf_sha256": "755efd52954ecbbddc6fd0fe07cfa4999b63544bf716f2b5587a50c6f26228c0",
+    "decisions": {
+      "154:115": "literal",
+      "154:121": "literal",
+      "154:139": "literal",
+      "154:145": "literal",
+      "204:71": "literal",
+      "204:101": "literal",
+      "294:73": "literal",
+      "294:101": "literal",
+      "299:55": "literal",
+      "299:77": "literal",
+      "301:67": "literal",
+      "301:113": "literal",
+      "304:18": "literal",
+      "304:86": "literal",
+      "304:125": "literal",
+      "306:28": "literal",
+      "306:58": "literal",
+      "306:68": "literal",
+      "306:83": "literal",
+      "316:29": "literal",
+      "316:57": "literal"
+    }
+  },
+  "offers": {
+    "source_lf_sha256": "d5de835c90e65c9fc117508760ca6df5d8d0ab546ffe6933beab089c944ba71c",
+    "decisions": {
+      "32:25": "literal",
+      "47:80": "literal",
+      "123:68": "literal",
+      "124:34": "literal",
+      "124:57": "literal"
+    }
+  },
+  "popups": {
+    "source_lf_sha256": "fbbe47118ac0b9a18b3b07cc72bc6610c6a4f1c4c4817739c1e798bd8710ff64",
+    "decisions": {
+      "129:24": "literal"
+    }
+  },
+  "pricing": {
+    "source_lf_sha256": "769d242b8337968c7dfaaae09406eb495669ad9931d37f11daeba9b763e102a0",
+    "decisions": {
+      "78:9": "literal",
+      "78:15": "literal",
+      "78:22": "literal",
+      "82:6": "literal",
+      "83:6": "literal",
+      "84:6": "literal",
+      "88:15": "literal",
+      "90:44": "literal",
+      "96:18": "literal",
+      "98:96": "literal",
+      "209:154": "literal",
+      "209:184": "literal",
+      "209:201": "literal",
+      "209:223": "literal",
+      "238:22": "literal",
+      "238:30": "literal",
+      "239:22": "literal",
+      "239:30": "literal"
+    }
+  },
+  "programmatic-seo": {
+    "source_lf_sha256": "f59dcb0892fc615d6df8f6debedd6b08de910ad220d5ec4a18e62f076a934c00",
+    "decisions": {
+      "76:33": "literal"
+    }
+  },
+  "referrals": {
+    "source_lf_sha256": "8ffb62c592ccbbc97bd7537bd91ff8a03b13b3a0cfe691bd220e02f83ec16923",
+    "decisions": {
+      "118:95": "literal"
+    }
+  },
+  "reverse-engineer-marketing": {
+    "source_lf_sha256": "c656fbc214000dc3e21d6e4b9da5a2e5918fd7db8a76bfae6262f9f6bbd6ab80",
+    "decisions": {
+      "26:157": "literal",
+      "28:49": "literal",
+      "28:296": "literal"
+    }
+  },
+  "revops": {
+    "source_lf_sha256": "5311fc50ce8fa234044bd939c75c509b147fdac9cadbe771a273824470cac3a9",
+    "decisions": {
+      "233:15": "literal"
+    }
+  },
+  "sms": {
+    "source_lf_sha256": "4ba2e90b0dc60a2ad2438db2b5215863a899eb4499a9ad938c0a195ac78146ef",
+    "decisions": {
+      "77:99": "literal",
+      "77:103": "literal",
+      "108:23": "literal",
+      "118:47": "literal",
+      "118:52": "literal",
+      "119:40": "literal",
+      "119:44": "literal",
+      "120:51": "literal",
+      "120:54": "literal",
+      "129:20": "literal",
+      "129:28": "literal",
+      "129:77": "literal",
+      "129:82": "literal",
+      "263:52": "literal",
+      "263:58": "literal",
+      "265:49": "literal",
+      "265:57": "literal"
+    }
+  }
+}
