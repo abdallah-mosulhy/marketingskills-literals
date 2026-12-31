@@ -1,3 +1,27 @@
+# Marketing Skills · Claude Code price protection
+
+**Independent fork by [Abdallah Mosulhy](https://github.com/abdallah-mosulhy)** of [Corey Haines's Marketing Skills](https://github.com/coreyhaines31/marketingskills). This fork adds a local inspector and a dedicated ZIP packaging target for Claude Code.
+
+A free plan written as `$0` can turn into the first argument passed to a skill. A budget cap of `$5` can turn into the sixth. The new target protects reviewed prices while keeping intentional positional arguments available.
+
+[Download all 53 skill ZIPs](https://github.com/abdallah-mosulhy/marketingskills-literals/releases/download/literals-v1.0.0/marketing-skills-claude-code.zip) · [Try one skill](https://github.com/abdallah-mosulhy/marketingskills-literals/releases/download/literals-v1.0.0/reverse-engineer-marketing-claude-code.zip) · [Setup and limitations](LITERALS.md)
+
+| Reviewed at the pinned source revision | Result |
+| --- | ---: |
+| Skill bodies checked | 53 |
+| Skill bodies with reviewed prices or other numeric literals | 22 |
+| Dollar signs protected in the Claude Code copies | 123 |
+| Source skills edited | 0 |
+
+```sh
+python -I scripts/package_skills.py --inspect-literals skills/reverse-engineer-marketing/SKILL.md --arity 6
+python -I scripts/package_skills.py --target claude-code --skill reverse-engineer-marketing --output dist/example
+```
+
+**Use the release ZIPs or the command above for this feature.** The original guide below installs the unmodified source skills. The inspector is a static check. It does not invoke Claude Code.
+
+---
+
 # Marketing Skills for AI Agents
 
 [![Marketing Skills](https://marketing-skills.com/badge/badge.svg)](https://marketing-skills.com/?utm_source=github&utm_medium=readme&utm_campaign=readme-badges&utm_content=marketingskills_badge) [![Subscribe to Swipe Files](https://marketing-skills.com/badge/subscribe.svg)](https://swipefiles.com/?utm_source=github&utm_medium=readme&utm_campaign=readme-badges&utm_content=marketingskills_subscribe)
