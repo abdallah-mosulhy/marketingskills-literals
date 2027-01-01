@@ -2,6 +2,10 @@
 
 **Independent fork by [Abdallah Mosulhy](https://github.com/abdallah-mosulhy)** of [Corey Haines's Marketing Skills](https://github.com/coreyhaines31/marketingskills). This fork adds a local inspector and a dedicated ZIP packaging target for Claude Code.
 
+[**Try the browser example ↗**](https://abdallah-mosulhy.github.io/kitfold-html/examples.html#marketingskills-literals) · [Downloads](https://github.com/abdallah-mosulhy/marketingskills-literals/releases/latest) · No sign-in
+
+[![53 skill bodies → Inspect price literals → 22 affected skills](walkthrough.gif)](https://abdallah-mosulhy.github.io/kitfold-html/examples.html#marketingskills-literals)
+
 A free plan written as `$0` can turn into the first argument passed to a skill. A budget cap of `$5` can turn into the sixth. The new target protects reviewed prices while keeping intentional positional arguments available.
 
 [Download all 53 skill ZIPs](https://github.com/abdallah-mosulhy/marketingskills-literals/releases/download/literals-v1.0.0/marketing-skills-claude-code.zip) · [Try one skill](https://github.com/abdallah-mosulhy/marketingskills-literals/releases/download/literals-v1.0.0/reverse-engineer-marketing-claude-code.zip) · [Setup and limitations](LITERALS.md)
@@ -433,3 +437,8 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on adding or improving ski
 <a href="https://vercel.com/open-source-program">
   <img alt="Vercel OSS Program" src="https://vercel.com/oss/program-badge-2026.svg" />
 </a>
+
+## Related tools
+
+- [Skillpack Diff](https://github.com/abdallah-mosulhy/skillpack-diff) — Trace missing SKILL.md references through an installed package.
+- [Skill Eval Rescue](https://github.com/abdallah-mosulhy/skill-eval-rescue) — Catch missed skill requests and regressions hidden by averages.
